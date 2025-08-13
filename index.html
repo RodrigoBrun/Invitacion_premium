@@ -1,0 +1,490 @@
+<!--
+================================================================================
+🎉 Invitación Web Premium — Rediseño Senior (HTML)
+Autor: Rodrigo (arquitectura limpia)
+Archivos: index.html + styles.css + script.js
+Objetivo: experiencia premium, animada, mantenible y lista para cobrar bien.
+
+Decisiones clave:
+- Sin JS inline. Solo <script> externos (AOS + script.js).
+- Semántica clara + accesibilidad (roles/aria, focus).
+- Hooks de UI (ids/clases) para conectar JS: apertura del sobre, música,
+  contador, RSVP, compartir, copiar cuenta, calendario y scroll suave.
+- AOS para animaciones declarativas (data-aos), inicializado luego en script.js.
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <!-- ================================
+         🔧 Metadatos y Performance
+    ================================== -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>¡Estás invitad@! — Invitación Premium</title>
+    <meta name="description" content="Invitación digital premium con animaciones, música y RSVP." />
+    <meta name="theme-color" content="#3c2a21" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="¡Estás invitad@! — Invitación Premium" />
+    <meta property="og:description" content="Confirmá asistencia, mirá ubicación y disfrutá la experiencia." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://images.unsplash.com/photo-1541534401786-2077eed87a72?q=80&w=1200&h=630&fit=crop" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="¡Estás invitad@! — Invitación Premium" />
+    <meta name="twitter:description" content="Confirmá asistencia, mirá ubicación y disfrutá la experiencia." />
+    <meta name="twitter:image" content="https://images.unsplash.com/photo-1541534401786-2077eed87a72?q=80&w=1200&h=630&fit=crop" />
+
+    <!-- iOS / PWA icon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="https://fav.farm/🍰" />
+
+    <!-- Preconexiones para fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- 📚 Google Fonts (Playfair Display + Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+    <!-- 🧩 Iconos premium (Remix Icon) -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
+
+    <!-- ✨ AOS (solo CSS aquí; el JS va al final) -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+
+    <!-- 🎨 Estilos propios -->
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Favicon silencioso para evitar 404 en dev -->
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <!-- ================================
+         🛟 Fallback sin JS
+    ================================== -->
+    <noscript>
+      <div class="noscript">
+        Para vivir la experiencia completa activá JavaScript o abrí esta invitación desde otro navegador.
+      </div>
+    </noscript>
+
+    <!-- ================================
+         ☁️ Overlay general (se atenúa al abrir)
+         Dep.: body.abierto (agregado por script.js)
+    ================================== -->
+    <div class="overlay" aria-hidden="true"></div>
+
+    <!-- ================================
+         ✉️ Portada con “Sobre” (estado inicial)
+         Qué hace: crea expectativa y gatilla apertura + música
+         Dep.: #btnAbrirSobre, #sobre, script.js (toggle)
+    ================================== -->
+    <section class="cover" id="cover" aria-label="Portada">
+      <div class="sobre-wrap" id="sobreContainer" tabindex="0">
+        <!-- SVG premium con flap -->
+        <svg id="sobre" class="sobre" viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg"
+             role="img" aria-label="Abrir invitación" data-aos="zoom-in" data-aos-duration="650">
+          <defs>
+            <!-- Papel cálido -->
+            <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fffdf9"/>
+              <stop offset="1" stop-color="#f3eee7"/>
+            </linearGradient>
+            <!-- Borde perlado -->
+            <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0"  stop-color="#e9dbcd"/>
+              <stop offset="1"  stop-color="#d7c2af"/>
+            </linearGradient>
+            <!-- Brillo tenue -->
+            <radialGradient id="shine" cx="50%" cy="10%" r="80%">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Sombra suave -->
+            <filter id="ds" x="-20%" y="-30%" width="140%" height="160%">
+              <feOffset in="SourceAlpha" dx="0" dy="10" result="off"/>
+              <feGaussianBlur in="off" stdDeviation="12" result="blur"/>
+              <feColorMatrix in="blur" type="matrix"
+                values="0 0 0 0 0
+                        0 0 0 0 0
+                        0 0 0 0 0
+                        0 0 0 .18 0" result="shadow"/>
+              <feBlend in="SourceGraphic" in2="shadow" mode="normal"/>
+            </filter>
+          </defs>
+
+          <!-- Caja del sobre -->
+          <g filter="url(#ds)">
+            <!-- Bolsillo -->
+            <rect x="20" y="62" width="320" height="150" rx="18"
+                  fill="url(#paper)" stroke="url(#edge)" stroke-width="2"/>
+            <!-- Carta asomando -->
+            <rect x="28" y="66" width="304" height="60" rx="10" fill="#ffffff" opacity=".7"/>
+            <!-- Pliegue inferior -->
+            <path d="M28 74 L180 156 L332 74" fill="none" stroke="#dcc8b6" stroke-width="2"/>
+
+            <!-- Flap superior (animado por CSS) -->
+            <g class="flap">
+              <path d="M20 62 L180 150 L340 62 L340 58 Q180 32 20 58 Z"
+                    fill="url(#paper)" stroke="url(#edge)" stroke-width="2"/>
+              <path d="M24 62 L180 145 L336 62 Q180 48 24 62 Z" fill="url(#shine)"/>
+            </g>
+
+            <!-- Detalles de borde -->
+            <path d="M20 62 Q28 54 36 62" fill="none" stroke="#e6d6c7" stroke-width="2" opacity=".6"/>
+            <path d="M340 62 Q332 54 324 62" fill="none" stroke="#e6d6c7" stroke-width="2" opacity=".6"/>
+          </g>
+        </svg>
+
+        <button class="btn-texto hint-abrir" id="btnAbrirSobre" type="button" aria-label="Abrir invitación">
+          <i class="ri-mail-open-line" aria-hidden="true"></i> Tocá para abrir
+        </button>
+      </div>
+
+      <div class="credit-badge" aria-hidden="true">
+        <i class="ri-sparkling-line"></i> Invitación Premium
+      </div>
+    </section>
+
+    <!-- ================================
+         📜 Contenido principal (se revela tras abrir)
+         hidden → lo remueve script.js al abrir
+    ================================== -->
+    <main id="app" class="app" hidden>
+      <!-- ================================
+           🦚 HERO — Impacto inicial
+           Micro-parallax en halo (CSS/JS) + CTA con variantes
+      ================================== -->
+      <header class="hero" role="banner" aria-label="Bienvenida">
+        <div class="hero-inner">
+          <span class="pill" data-aos="fade-down" data-aos-duration="700">
+            <i class="ri-star-smile-line"></i> Estás invitad@
+          </span>
+
+          <h1 class="titulo" id="tituloEvento" data-aos="fade-up" data-aos-delay="80">
+            Nombre del Evento
+            <span class="subtitulo" id="subtituloEvento">Celebración especial</span>
+          </h1>
+
+          <p class="fecha" id="fechaEventoText" data-aos="fade-up" data-aos-delay="140">
+            Viernes 15 de agosto — 21:00
+          </p>
+
+          <p class="intro" data-aos="fade-up" data-aos-delay="200">
+            Queremos compartir una noche mágica, con música, brindis y muchos momentos para recordar. Tu presencia la hace única.
+          </p>
+
+          <div class="cta-group" data-aos="fade-up" data-aos-delay="260">
+            <!-- CTA con variantes: data-cta="confirmar|guarda|ahora" -->
+            <button class="btn btn-primario" id="btnRSVP" data-cta="confirmar" data-goto="#info" type="button">
+              <i class="ri-hearts-fill"></i> <span id="ctaLabel">Confirmar asistencia</span>
+            </button>
+            <a class="btn btn-secundario" id="btnMapsHero" href="#" target="_blank" rel="noopener">
+              <i class="ri-map-pin-2-line"></i> ¿Cómo llegar?
+            </a>
+          </div>
+        </div>
+
+        <!-- Decoración del hero (parallax suave) -->
+        <div class="hero-deco" aria-hidden="true">
+          <span class="halo"></span>
+          <span class="sparkle"></span>
+        </div>
+      </header>
+
+      <!-- ================================
+           ⏳ Contador (animado con AOS)
+      ================================== -->
+      <section class="contador" id="contador" aria-label="Cuenta regresiva">
+        <div class="chips">
+          <div class="chip" data-aos="fade-up" data-aos-duration="550" data-aos-delay="0">
+            <span class="num" id="dias">00</span>
+            <span class="lbl">Días</span>
+          </div>
+          <div class="chip" data-aos="fade-up" data-aos-duration="550" data-aos-delay="80">
+            <span class="num" id="horas">00</span>
+            <span class="lbl">Horas</span>
+          </div>
+          <div class="chip" data-aos="fade-up" data-aos-duration="550" data-aos-delay="160">
+            <span class="num" id="minutos">00</span>
+            <span class="lbl">Min</span>
+          </div>
+          <div class="chip" data-aos="fade-up" data-aos-duration="550" data-aos-delay="240">
+            <span class="num" id="segundos">00</span>
+            <span class="lbl">Seg</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================
+           🧭 Información clave (cards)
+      ================================== -->
+      <section class="info-grid" id="info" aria-label="Información del evento">
+        <!-- Día y hora -->
+        <article class="card" data-aos="fade-up" data-aos-duration="650">
+          <h3><i class="ri-time-line"></i> Día y hora</h3>
+          <p><strong>Viernes</strong> 15 de agosto — 21:00</p>
+          <!-- Acciones: Calendario 1-click -->
+          <div class="card-actions">
+            <button class="btn btn-secundario" id="btnCalendar" type="button">
+              <i class="ri-calendar-event-line"></i> Agregar al calendario
+            </button>
+            <a class="btn btn-link" id="gCalLink" href="#" target="_blank" rel="noopener" hidden>
+              Google Calendar
+            </a>
+          </div>
+        </article>
+
+        <!-- Lugar + Maps -->
+        <article class="card" data-aos="fade-up" data-aos-duration="650" data-aos-delay="60">
+          <h3><i class="ri-building-2-line"></i> Lugar</h3>
+          <p id="lugarNombre">Salón</p>
+          <h4>Ubicación</h4>
+          <p id="lugarCiudad">Ciudad, País</p>
+          <a class="btn btn-link" id="btnMaps" href="#" target="_blank" rel="noopener">
+            <i class="ri-navigation-line"></i> ¿Cómo llegar?
+          </a>
+        </article>
+
+        <!-- Dress code (desplegable con ejemplos) -->
+        <article class="card" data-aos="fade-up" data-aos-duration="650" data-aos-delay="120">
+          <h3><i class="ri-t-shirt-2-line"></i> Dress code</h3>
+
+          <button
+            class="btn btn-secundario btn-disclosure"
+            id="btnDress"
+            type="button"
+            aria-expanded="false"
+            aria-controls="panelDress">
+            <i class="ri-image-2-line"></i>
+            Ver ejemplos de vestimenta
+            <i class="ri-arrow-down-s-line caret" aria-hidden="true"></i>
+          </button>
+
+          <!-- Panel oculto -->
+          <div id="panelDress" class="panel panel-dress" role="region" aria-labelledby="btnDress" hidden>
+            <p class="panel-intro">Inspiración rápida para que te sientas comod@ y on point:</p>
+
+            <ul class="dress-chips" aria-label="Sugerencias">
+              <li class="badge">Casual elegante</li>
+              <li class="badge">Smart-casual</li>
+              <li class="badge">Cocktail</li>
+              <li class="badge">Total black (opcional)</li>
+            </ul>
+
+            <!-- 👇 Solo editás estas imágenes desde HTML -->
+            <div class="examples-grid" aria-label="Ejemplos visuales">
+              <figure>
+                <img
+                  src="imagenes/look_casual_elegante.jpg"
+                  alt="Look casual elegante"
+                  loading="lazy" decoding="async">
+                <figcaption>Casual elegante</figcaption>
+              </figure>
+
+              <figure>
+                <img
+                  src="imagenes/smart-casual.jpg"
+                  alt="Look smart-casual"
+                  loading="lazy" decoding="async"
+                  onerror="this.onerror=null;this.src='imagenes/look_casual_elegante.jpg'">
+                <figcaption>Smart-casual</figcaption>
+              </figure>
+
+              <figure>
+                <img
+                  src="imagenes/cocktail.jpg"
+                  alt="Look cocktail"
+                  loading="lazy" decoding="async"
+                  onerror="this.onerror=null;this.src='imagenes/look_casual_elegante.jpg'">
+                <figcaption>Cocktail</figcaption>
+              </figure>
+            </div><!-- /.examples-grid -->
+          </div><!-- /#panelDress -->
+        </article><!-- /Dress code -->
+
+        <!-- Cuenta / Regalo -->
+        <article class="card" data-aos="fade-up" data-aos-duration="650" data-aos-delay="180" id="regalo">
+          <h3><i class="ri-gift-line"></i> Regalo</h3>
+          <p id="ctaCuenta" class="cta-cuenta">
+            Banco Ejemplo — <span id="numeroCuenta">000000-0</span>
+          </p>
+          <div class="card-actions">
+            <button class="btn btn-secundario" id="btnCopiarCuenta" type="button">
+              <i class="ri-file-copy-line"></i> Copiar cuenta
+            </button>
+          </div>
+          <p class="nota">Si querés sumar algo más que tu presencia</p>
+        </article>
+
+        <!-- Confirmar asistencia (abre modal) -->
+        <article class="card" data-aos="fade-up" data-aos-duration="650" data-aos-delay="240" id="rsvp">
+          <h3><i class="ri-ticket-2-line"></i> Confirmar asistencia</h3>
+          <p>¿Venís? Avisanos acá:</p>
+          <button class="btn btn-primario" id="abrirModal" type="button">
+            <i class="ri-send-plane-2-line"></i> Confirmar
+          </button>
+        </article>
+      </section>
+
+     <!-- ================================
+     🖼️ Galería — imágenes locales con captions y lightbox
+================================== -->
+<section class="galeria" id="galeria" aria-label="Galería del salón">
+  <div class="grid">
+    <figure class="g-item" data-aos="zoom-in" data-aos-delay="0">
+      <img
+        src="imagenes/ambiente-1.jpg"
+        data-full="imagenes/ambiente-1_hd.jpg"
+        alt="Ambiente del salón — vista general"
+        loading="lazy"
+        decoding="async"
+        onerror="this.onerror=null;this.src='imagenes/placeholder.jpg'">
+      <figcaption>Vista general del salón</figcaption>
+    </figure>
+
+    <figure class="g-item" data-aos="zoom-in" data-aos-delay="80">
+      <img
+        src="imagenes/ambiente-2.jpg"
+        data-full="imagenes/ambiente-2_hd.jpg"
+        alt="Ambiente del salón — sector mesas"
+        loading="lazy"
+        decoding="async"
+        onerror="this.onerror=null;this.src='imagenes/placeholder.jpg'">
+      <figcaption>Sector de mesas</figcaption>
+    </figure>
+
+    <figure class="g-item" data-aos="zoom-in" data-aos-delay="160">
+      <img
+        src="imagenes/decoracion.jpg"
+        data-full="imagenes/decoracion_hd.jpg"
+        alt="Detalle de decoración del salón"
+        loading="lazy"
+        decoding="async"
+        onerror="this.onerror=null;this.src='imagenes/placeholder.jpg'">
+      <figcaption>Detalle de decoración</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+      <!-- ================================
+           🗓️ Programa (timeline simple)
+      ================================== -->
+      <section class="programa" id="programa" aria-label="Programa del evento">
+        <h2 class="sec-title" data-aos="fade-up"><i class="ri-calendar-check-line"></i> Programa</h2>
+        <ul class="timeline">
+          <li class="t-item" data-aos="fade-up" data-aos-delay="0">
+            <span class="t-hora">21:00</span> Recepción y bienvenida
+          </li>
+          <li class="t-item" data-aos="fade-up" data-aos-delay="60">
+            <span class="t-hora">21:30</span> Brindis
+          </li>
+          <li class="t-item" data-aos="fade-up" data-aos-delay="120">
+            <span class="t-hora">22:00</span> Cena
+          </li>
+          <li class="t-item" data-aos="fade-up" data-aos-delay="180">
+            <span class="t-hora">23:30</span> Música y baile
+          </li>
+        </ul>
+      </section>
+
+      <!-- ================================
+           💌 Modal RSVP (JS controla apertura/cierre)
+           Dep.: #abrirModal, #cerrarModal, #formAsistencia
+      ================================== -->
+      <div id="modalConfirmacion" class="modal" aria-hidden="true" aria-labelledby="modalTitle" role="dialog">
+        <div class="modal-contenido" role="document" data-aos="zoom-in">
+          <button class="cerrar-modal" id="cerrarModal" type="button" aria-label="Cerrar">
+            <i class="ri-close-line"></i>
+          </button>
+
+          <div class="icono-formulario" aria-hidden="true">
+            <i class="ri-champagne-line"></i>
+          </div>
+
+          <h2 id="modalTitle">¿Asistís al evento?</h2>
+
+          <form id="formAsistencia" autocomplete="on">
+            <fieldset class="radio-group" role="radiogroup" aria-label="Asistencia">
+              <label><input type="radio" name="asiste" value="sí" required /> ¡Sí, confirmo!</label>
+              <label><input type="radio" name="asiste" value="no" /> No voy a poder :(</label>
+            </fieldset>
+
+            <label class="campo">
+              <span>Tu nombre completo</span>
+              <input type="text" name="nombre" id="nombreInvitado" required />
+            </label>
+
+            <!-- Expandible opcional -->
+            <label class="campo">
+              <span>Mensaje (opcional)</span>
+              <input type="text" name="extra" id="extraMensaje" placeholder="Alergias, acompañantes, etc." />
+            </label>
+
+            <button type="submit" class="btn btn-primario ancho">
+              <i class="ri-whatsapp-line"></i> Enviar
+            </button>
+
+            <!-- TODO: si se usa EmailJS, este form se redirige a emailjs en script.js -->
+          </form>
+        </div>
+      </div>
+
+      <!-- ================================
+           🦶 Footer
+      ================================== -->
+      <footer class="footer" aria-label="Pie de página">
+        <div class="footer-inner" data-aos="fade-in">
+          <p>Con cariño, <strong id="firmaHost">Anfitrión/a</strong></p>
+          <small>&copy; <span id="anioActual"></span> — Invitación creada por
+            <a href="#" class="footer-link" target="_blank" rel="noopener">RB</a>
+          </small>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ================================
+         🎵 Música y Acciones flotantes
+         Dep.: script.js (toggle y acciones)
+    ================================== -->
+    <button id="btnMusica" class="fab fab-musica" type="button" aria-label="Pausar o reproducir música" hidden>
+      <i class="ri-music-2-line"></i>
+    </button>
+
+    <button id="btnCompartir" class="fab fab-share" type="button" aria-label="Compartir invitación" hidden>
+      <i class="ri-share-forward-line"></i>
+    </button>
+
+    <button id="btnTop" class="fab fab-top" type="button" aria-label="Volver arriba" hidden>
+      <i class="ri-arrow-up-line"></i>
+    </button>
+
+    <!-- ================================
+         🔊 Audio (sin autoplay; inicia al abrir)
+    ================================== -->
+    <audio id="pista" preload="none">
+      <source src="https://samplelib.com/lib/preview/mp3/sample-3s.mp3" type="audio/mpeg" />
+      Tu navegador no soporta audio.
+    </audio>
+
+
+<!-- 🖼️ Lightbox (modal de imagen) -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Cerrar imagen (Esc)">✕</button>
+  <figure class="lb-figure">
+    <img id="lbImg" alt="">
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+</div>
+
+
+
+    <!-- ================================
+         🔗 Librerías y scripts (sin inline)
+         AOS primero; luego tu script principal
+    ================================== -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
+    <script src="script.js" defer></script>
+  </body>
+</html>
